@@ -48,6 +48,10 @@ def validate(text):
         raise ValueError("entry must be between 1 and 1000 characters")
     if text != text.strip():
         raise ValueError("entry must not carry edge whitespace")
+    if "  " in text or "\t" in text:
+        raise ValueError("entry must use single spaces between words")
+    if not text.endswith("broken skin."):
+        raise ValueError("entry must close with the skin-safety note")
     for section in ("TOP:", "HEART:", "BASE:", "METHOD:", "SAFETY:"):
         if section not in text:
             raise ValueError(f"entry is missing the {section} section")
@@ -74,6 +78,11 @@ def validate(text):
         raise ValueError("finished batch must total 50.00g")
     if abs(CONCENTRATE_GRAMS / finished - 0.20) > 1e-9:
         raise ValueError("dilution must be 20% concentrate")
+    # Sandalwood materials should lead the concentrate, near half of it,
+    # without crowding out the cedar, iris and cardamom facets.
+    sandalwood_share = sum(SANDALWOOD_GRAMS) / CONCENTRATE_GRAMS
+    if not 0.40 <= sandalwood_share <= 0.50:
+        raise ValueError("sandalwood share of concentrate must stay 40-50%")
     return text
 
 
